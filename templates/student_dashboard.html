@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Eventora - Student Dashboard</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 24px;
+            color: #1e293b;
+            background:
+                    linear-gradient(135deg, rgba(79, 70, 229, 0.72), rgba(236, 72, 153, 0.65), rgba(14, 165, 233, 0.72)),
+                    url("https://images.unsplash.com/photo-1505373877841-8d25f7d46678?auto=format&fit=crop&w=1600&q=80") center / cover no-repeat fixed;
+        }
+        .container { max-width: 1080px; margin: 0 auto; }
+        .topbar {
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+            padding: 18px 24px; border-radius: 18px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+            margin-bottom: 20px;
+        }
+        .topbar h1 { margin: 0; font-size: 24px; color: #312e81; }
+        .sub { color: #475569; font-size: 13px; margin-top: 4px; }
+        .logout-btn {
+            text-decoration: none;
+            background: linear-gradient(90deg, #ef4444, #dc2626);
+            color: #fff; padding: 10px 16px; border-radius: 10px;
+            font-size: 14px; font-weight: 700;
+        }
+        .flash {
+            padding: 12px 16px; border-radius: 12px; margin-bottom: 16px;
+            font-size: 14px; font-weight: 600;
+        }
+        .flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+        .flash.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .card {
+            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+            border-radius: 18px; padding: 22px; margin-bottom: 22px;
+            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+        }
+        .card h2 { margin-top: 0; color: #1e1b4b; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+        .event-box {
+            background: linear-gradient(180deg, #ffffff, #f8fafc);
+            border: 1px solid #e2e8f0; border-top: 4px solid #6366f1;
+            border-radius: 14px; padding: 18px;
+            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        }
+        .event-box h3 { margin: 0 0 8px; font-size: 19px; color: #0f172a; }
+        .meta { color: #475569; font-size: 13px; margin-bottom: 12px; line-height: 1.6; }
+        .register-btn {
+            background: linear-gradient(90deg, #4f46e5, #ec4899);
+            color: #fff; border: none; padding: 10px 14px;
+            border-radius: 10px; cursor: pointer; font-weight: 700; width: 100%;
+        }
+        .register-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+        .reg-form-panel {
+            display: none; margin-top: 14px; padding-top: 14px;
+            border-top: 1px dashed #cbd5e1;
+        }
+        .reg-form-panel.active { display: block; }
+        .reg-form-panel input {
+            width: 100%; padding: 9px 11px; margin-bottom: 9px; border-radius: 8px;
+            border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: 13px;
+        }
+        .submit-reg-btn {
+            background: linear-gradient(90deg, #10b981, #059669);
+            color: #fff; border: none; padding: 9px 12px;
+            border-radius: 8px; cursor: pointer; font-weight: 700; width: 100%;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 12px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
+        th { background: #f1f5f9; color: #334155; }
+        .badge { padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+        .badge.Pending { background: #fef3c7; color: #92400e; }
+        .badge.Accepted { background: #dcfce7; color: #166534; }
+        .badge.Rejected { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="topbar">
+        <div>
+            <h1>Eventora Student Portal</h1>
+            <div class="sub">Welcome, {{ name }} ({{ email }})</div>
+        </div>
+        <a href="/logout" class="logout-btn">Logout</a>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="card">
+        <h2>Available Events</h2>
+        {% if events %}
+        <div class="grid">
+            {% for ev in events %}
+            <div class="event-box">
+                <h3>{{ ev.title }}</h3>
+                <div class="meta">
+                    Type: <strong>{{ 'Team Event' if ev.is_team_event else 'Solo Event' }}</strong><br />
+                    Date: {{ ev.date or 'TBA' }}<br />
+                    Venue: {{ ev.venue or 'Main Auditorium' }}<br />
+                    Available Seats: <strong>{{ ev.seats }}</strong>
+                </div>
+                <p style="font-size: 14px; color: #334155; margin-top: 0;">{{ ev.description or '' }}</p>
+
+                <button
+                        type="button"
+                        class="register-btn"
+                        onclick="toggleForm('form-{{ ev._id }}')"
+                        {% if (ev.seats | int) <= 0 %}disabled{% endif %}
+                >
+                {% if (ev.seats | int) > 0 %}Register{% else %}Sold Out{% endif %}
+                </button>
+
+                <div id="form-{{ ev._id }}" class="reg-form-panel">
+                    <form method="POST" action="/student/register/{{ ev._id }}">
+                        <input type="text" name="name" value="{{ name }}" placeholder="Name" required />
+                        <input type="text" name="enrollment_id" placeholder="Enrollment ID" required />
+                        <input type="text" name="course" placeholder="Course" required />
+                        <input type="text" name="contact_number" placeholder="Contact Number" required />
+
+                        {% if ev.is_team_event %}
+                        <input type="text" name="team_name" placeholder="Team Name" required />
+                        <input type="number" name="team_members" min="1" placeholder="Number of Members in Team" required />
+                        {% endif %}
+
+                        <button type="submit" class="submit-reg-btn">Submit Registration</button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="sub">No events available right now. Check back soon.</p>
+        {% endif %}
+    </div>
+
+    <div class="card">
+        <h2>My Registrations</h2>
+        {% if bookings %}
+        <table>
+            <thead>
+            <tr>
+                <th>Event</th>
+                <th>Team Details</th>
+                <th>Status</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for b in bookings %}
+            <tr>
+                <td><strong>{{ b.event_title }}</strong></td>
+                <td>
+                    {% if b.is_team_event %}
+                    {{ b.team_name }} ({{ b.team_members }} members)
+                    {% else %}
+                    -
+                    {% endif %}
+                </td>
+                <td>
+                    {% if b.status == 'Accepted' %}
+                    <span class="badge Accepted">Accepted</span>
+                    {% elif b.status == 'Rejected' %}
+                    <span class="badge Rejected">Rejected</span>
+                    {% else %}
+                    <span class="badge Pending">Pending</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="sub">You have not submitted any event registrations yet.</p>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function toggleForm(formId) {
+        const el = document.getElementById(formId);
+        if (el) {
+            el.classList.toggle("active");
+        }
+    }
+</script>
+</body>
+</html>
