@@ -1,227 +1,254 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Eventora - Admin Dashboard</title>
-    <style>
-        * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            padding: 24px;
-            color: #1e293b;
-            background:
-                    linear-gradient(135deg, rgba(79, 70, 229, 0.74), rgba(236, 72, 153, 0.66), rgba(14, 165, 233, 0.74)),
-                    url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80") center / cover no-repeat fixed;
-        }
-        .container { max-width: 1180px; margin: 0 auto; }
-        .topbar {
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
-            padding: 18px 24px; border-radius: 18px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
-            margin-bottom: 20px;
-        }
-        .topbar h1 { margin: 0; font-size: 24px; color: #312e81; }
-        .sub { color: #475569; font-size: 13px; margin-top: 4px; }
-        .logout-btn {
-            text-decoration: none;
-            background: linear-gradient(90deg, #ef4444, #dc2626);
-            color: #fff; padding: 10px 16px; border-radius: 10px;
-            font-size: 14px; font-weight: 700;
-        }
-        .flash {
-            padding: 12px 16px; border-radius: 12px; margin-bottom: 16px;
-            font-size: 14px; font-weight: 600;
-        }
-        .flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
-        .flash.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
-        .card {
-            background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
-            border-radius: 18px; padding: 22px; margin-bottom: 22px;
-            box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
-        }
-        .card h2 { margin-top: 0; color: #1e1b4b; }
-        .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
-        input, select {
-            width: 100%; padding: 10px 12px; border-radius: 10px;
-            border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px;
-        }
-        button {
-            padding: 8px 14px; border: none; border-radius: 9px; cursor: pointer;
-            font-weight: 700; font-size: 13px;
-        }
-        .btn-create { background: linear-gradient(90deg, #4f46e5, #6366f1); color: #fff; white-space: nowrap; }
-        .btn-accept { background: linear-gradient(90deg, #10b981, #059669); color: #fff; }
-        .btn-delete { background: linear-gradient(90deg, #ef4444, #dc2626); color: #fff; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { text-align: left; padding: 11px; border-bottom: 1px solid #e2e8f0; font-size: 14px; }
-        th { background: #f1f5f9; color: #334155; }
-        .inline-form { display: inline-flex; gap: 6px; align-items: center; }
-        .event-group {
-            background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #ec4899;
-            border-radius: 14px; padding: 16px; margin-bottom: 14px;
-            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-        }
-        .event-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;
-        }
-        .event-header h3 { margin: 0; font-size: 18px; color: #0f172a; }
-        .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
-        .badge.Pending { background: #fef3c7; color: #92400e; }
-        .badge.Accepted { background: #dcfce7; color: #166534; }
-        .badge.Rejected { background: #fee2e2; color: #991b1b; }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Eventora - Admin Dashboard</title>
+  <style>
+    * { box-sizing: border-box; font-family: "Segoe UI", Arial, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 24px;
+      color: #1e293b;
+      background:
+        linear-gradient(135deg, rgba(79, 70, 229, 0.74), rgba(236, 72, 153, 0.66), rgba(14, 165, 233, 0.74)),
+        url("https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1600&q=80") center / cover no-repeat fixed;
+    }
+    .container { max-width: 1280px; margin: 0 auto; }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      padding: 18px 24px; border-radius: 18px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.2);
+      margin-bottom: 20px;
+    }
+    .topbar h1 { margin: 0; font-size: 24px; color: #312e81; }
+    .sub { color: #475569; font-size: 13px; margin-top: 4px; }
+    .logout-btn {
+      text-decoration: none;
+      background: linear-gradient(90deg, #ef4444, #dc2626);
+      color: #fff; padding: 10px 16px; border-radius: 10px;
+      font-size: 14px; font-weight: 700;
+    }
+    .flash {
+      padding: 12px 16px; border-radius: 12px; margin-bottom: 16px;
+      font-size: 14px; font-weight: 600;
+    }
+    .flash.error { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .flash.success { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .card {
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(12px);
+      border-radius: 18px; padding: 22px; margin-bottom: 22px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+    }
+    .card h2 { margin-top: 0; color: #1e1b4b; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #cbd5e1; background: #ffffff; color: #0f172a; font-size: 14px;
+    }
+    button {
+      padding: 7px 11px; border: none; border-radius: 8px; cursor: pointer;
+      font-weight: 700; font-size: 12px;
+    }
+    .btn-create { background: linear-gradient(90deg, #4f46e5, #6366f1); color: #fff; white-space: nowrap; }
+    .btn-accept { background: linear-gradient(90deg, #10b981, #059669); color: #fff; }
+    .btn-delete { background: linear-gradient(90deg, #ef4444, #dc2626); color: #fff; }
+    .btn-checkin { background: #2563eb; color: #fff; }
+    .btn-checkout { background: #0d9488; color: #fff; }
+    .btn-absent { background: #f59e0b; color: #fff; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #e2e8f0; font-size: 13px; vertical-align: middle; }
+    th { background: #f1f5f9; color: #334155; }
+    .inline-form { display: inline-flex; gap: 5px; align-items: center; margin-bottom: 4px; }
+    .code-input { width: 95px; padding: 6px 8px; font-size: 12px; border-radius: 7px; }
+    .event-group {
+      background: #ffffff; border: 1px solid #e2e8f0; border-left: 5px solid #ec4899;
+      border-radius: 14px; padding: 16px; margin-bottom: 16px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      overflow-x: auto;
+    }
+    .event-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .event-header h3 { margin: 0; font-size: 18px; color: #0f172a; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; display: inline-block; }
+    .badge.Pending { background: #fef3c7; color: #92400e; }
+    .badge.Accepted { background: #dcfce7; color: #166534; }
+    .badge.Rejected { background: #fee2e2; color: #991b1b; }
+  </style>
 </head>
 <body>
-<div class="container">
+  <div class="container">
     <div class="topbar">
-        <div>
-            <h1>Eventora Admin Control Panel</h1>
-            <div class="sub">Signed in as {{ email }}</div>
-        </div>
-        <a href="/logout" class="logout-btn">Logout</a>
+      <div>
+        <h1>Eventora Admin Control Panel</h1>
+        <div class="sub">Signed in as {{ email }}</div>
+      </div>
+      <a href="/logout" class="logout-btn">Logout</a>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
-    {% if messages %}
-    {% for category, message in messages %}
-    <div class="flash {{ category }}">{{ message }}</div>
-    {% endfor %}
-    {% endif %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash {{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
     {% endwith %}
 
     <div class="card">
-        <h2>Create New Event</h2>
-        <form method="POST" action="/admin/events/create">
-            <div class="form-grid">
-                <input type="text" name="title" placeholder="Event Title (e.g. Hackathon)" required />
-                <input type="text" name="date" placeholder="Date (e.g. 2026-12-10)" required />
-                <input type="text" name="venue" placeholder="Venue" required />
-                <input type="number" name="seats" min="1" placeholder="Total Seats" required />
-                <select name="event_type">
-                    <option value="solo">Solo Event</option>
-                    <option value="team">Team Event</option>
-                </select>
-            </div>
-            <div style="margin-top: 12px; display: flex; gap: 12px;">
-                <input type="text" name="description" placeholder="Short description (optional)" />
-                <button type="submit" class="btn-create">Create Event</button>
-            </div>
-        </form>
+      <h2>Create New Event</h2>
+      <form method="POST" action="/admin/events/create">
+        <div class="form-grid">
+          <input type="text" name="title" placeholder="Event Title (e.g. Hackathon)" required />
+          <input type="text" name="date" placeholder="Date (e.g. 2026-12-10)" required />
+          <input type="text" name="venue" placeholder="Venue" required />
+          <input type="number" name="seats" min="1" placeholder="Total Seats" required />
+          <select name="event_type">
+            <option value="solo">Solo Event</option>
+            <option value="team">Team Event</option>
+          </select>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 12px;">
+          <input type="text" name="description" placeholder="Short description (optional)" />
+          <button type="submit" class="btn-create">Create Event</button>
+        </div>
+      </form>
     </div>
 
     <div class="card">
-        <h2>Delete Event</h2>
-        {% if events %}
+      <h2>Delete Event</h2>
+      {% if events %}
         <table>
-            <thead>
+          <thead>
             <tr>
-                <th>Event Name</th>
-                <th>Type</th>
-                <th>Date</th>
-                <th>Venue</th>
-                <th>Seats</th>
-                <th>Action</th>
+              <th>Event Name</th>
+              <th>Type</th>
+              <th>Date</th>
+              <th>Venue</th>
+              <th>Seats</th>
+              <th>Action</th>
             </tr>
-            </thead>
-            <tbody>
+          </thead>
+          <tbody>
             {% for ev in events %}
-            <tr>
+              <tr>
                 <td><strong>{{ ev.title }}</strong></td>
                 <td>{{ 'Team Event' if ev.is_team_event else 'Solo Event' }}</td>
                 <td>{{ ev.date or '-' }}</td>
                 <td>{{ ev.venue or '-' }}</td>
                 <td>{{ ev.seats }}</td>
                 <td>
-                    <form method="POST" action="/admin/events/{{ ev._id }}/delete" class="inline-form" onsubmit="return confirm('Delete this event?');">
-                        <button type="submit" class="btn-delete">Delete Event</button>
-                    </form>
+                  <form method="POST" action="/admin/events/{{ ev._id }}/delete" class="inline-form" onsubmit="return confirm('Delete this event?');">
+                    <button type="submit" class="btn-delete">Delete Event</button>
+                  </form>
                 </td>
-            </tr>
+              </tr>
             {% endfor %}
-            </tbody>
+          </tbody>
         </table>
-        {% else %}
+      {% else %}
         <p class="sub">No events created yet.</p>
-        {% endif %}
+      {% endif %}
     </div>
 
     <div class="card">
-        <h2>Manage Events Registration</h2>
-        {% if grouped_registrations %}
+      <h2>Manage Events Registration & Anti-Proxy Attendance</h2>
+      {% if grouped_registrations %}
         {% for item in grouped_registrations %}
-        <div class="event-group">
+          <div class="event-group">
             <div class="event-header">
-                <div>
-                    <h3>{{ item.event.title }}</h3>
-                    <div class="sub">
-                        {{ 'Team Event' if item.event.is_team_event else 'Solo Event' }} |
-                        Total Applied: {{ item.applicants | length }} |
-                        Seats Left: {{ item.event.seats }}
-                    </div>
+              <div>
+                <h3>{{ item.event.title }}</h3>
+                <div class="sub">
+                  {{ 'Team Event' if item.event.is_team_event else 'Solo Event' }} |
+                  Applied: {{ item.applicants | length }} |
+                  Present/Verified: <strong>{{ item.present_count }}</strong> |
+                  Absent: <strong>{{ item.absent_count }}</strong> |
+                  Seats Left: {{ item.event.seats }}
                 </div>
+              </div>
             </div>
 
             {% if item.applicants %}
-            <table>
+              <table>
                 <thead>
-                <tr>
+                  <tr>
                     <th>Name</th>
                     <th>Enrollment ID</th>
                     <th>Course</th>
                     <th>Contact</th>
                     {% if item.event.is_team_event %}
-                    <th>Team Name</th>
-                    <th>Team Members</th>
+                      <th>Team</th>
                     {% endif %}
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
+                    <th>Form Status</th>
+                    <th>Form Action</th>
+                    <th>Venue Attendance (Anti-Loophole)</th>
+                  </tr>
                 </thead>
                 <tbody>
-                {% for app_item in item.applicants %}
-                <tr>
-                    <td>{{ app_item.student_name or 'Student' }}</td>
-                    <td>{{ app_item.enrollment_id or '-' }}</td>
-                    <td>{{ app_item.course or '-' }}</td>
-                    <td>{{ app_item.contact_number or '-' }}</td>
-                    {% if item.event.is_team_event %}
-                    <td>{{ app_item.team_name or '-' }}</td>
-                    <td>{{ app_item.team_members or '-' }}</td>
-                    {% endif %}
-                    <td>
-                        {% if app_item.status == 'Accepted' %}
-                        <span class="badge Accepted">Accepted</span>
-                        {% elif app_item.status == 'Rejected' %}
-                        <span class="badge Rejected">Rejected</span>
-                        {% else %}
-                        <span class="badge Pending">Pending</span>
-                        {% endif %}
-                    </td>
-                    <td>
+                  {% for app_item in item.applicants %}
+                    <tr>
+                      <td><strong>{{ app_item.student_name or 'Student' }}</strong></td>
+                      <td>{{ app_item.enrollment_id or '-' }}</td>
+                      <td>{{ app_item.course or '-' }}</td>
+                      <td>{{ app_item.contact_number or '-' }}</td>
+                      {% if item.event.is_team_event %}
+                        <td>{{ app_item.team_name or '-' }} ({{ app_item.team_members or '0' }})</td>
+                      {% endif %}
+                      <td>
+                        <span class="badge {{ app_item.status }}">{{ app_item.status }}</span>
+                      </td>
+                      <td>
                         <form method="POST" action="/admin/bookings/{{ app_item._id }}/accept" class="inline-form">
-                            <button type="submit" class="btn-accept">Accept Form</button>
+                          <button type="submit" class="btn-accept">Accept Form</button>
                         </form>
                         <form method="POST" action="/admin/bookings/{{ app_item._id }}/reject" class="inline-form">
-                            <button type="submit" class="btn-delete">Reject Form</button>
+                          <button type="submit" class="btn-delete">Reject Form</button>
                         </form>
-                    </td>
-                </tr>
-                {% endfor %}
+                      </td>
+                      <td>
+                        {% if app_item.status == 'Accepted' %}
+                          <div style="margin-bottom: 6px;">
+                            Status: <strong>{{ app_item.attendance_status or 'Awaiting Venue Check-In' }}</strong>
+                            {% if app_item.checkin_time %}<br /><span class="sub">In: {{ app_item.checkin_time }}</span>{% endif %}
+                            {% if app_item.checkout_time %}<span class="sub"> | Out: {{ app_item.checkout_time }}</span>{% endif %}
+                          </div>
+
+                          <form method="POST" action="/admin/bookings/{{ app_item._id }}/attendance" class="inline-form">
+                            <input type="hidden" name="attendance_action" value="checkin" />
+                            <input type="text" name="verify_code" class="code-input" placeholder="EVT-XXXX" required />
+                            <button type="submit" class="btn-checkin">Check-In</button>
+                          </form>
+
+                          <form method="POST" action="/admin/bookings/{{ app_item._id }}/attendance" class="inline-form">
+                            <input type="hidden" name="attendance_action" value="checkout" />
+                            <button type="submit" class="btn-checkout">Verify Out</button>
+                          </form>
+
+                          <form method="POST" action="/admin/bookings/{{ app_item._id }}/attendance" class="inline-form">
+                            <input type="hidden" name="attendance_action" value="absent" />
+                            <button type="submit" class="btn-absent">Absent</button>
+                          </form>
+                        {% else %}
+                          <span class="sub">Accept form first</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
                 </tbody>
-            </table>
+              </table>
             {% else %}
-            <p class="sub" style="margin: 0;">No students have applied for {{ item.event.title }} yet.</p>
+              <p class="sub" style="margin: 0;">No students have applied for {{ item.event.title }} yet.</p>
             {% endif %}
-        </div>
+          </div>
         {% endfor %}
-        {% else %}
+      {% else %}
         <p class="sub">No events available for registration management.</p>
-        {% endif %}
+      {% endif %}
     </div>
-</div>
+  </div>
 </body>
 </html>
