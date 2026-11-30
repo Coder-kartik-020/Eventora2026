@@ -1,5 +1,7 @@
 import os
 import random
+import string
+from datetime import datetime
 from functools import wraps
 from bson import ObjectId
 from flask import Flask, render_template, request, redirect, url_for, session, flash
@@ -24,6 +26,11 @@ if mongo_uri:
     users_col = db["users"]
     events_col = db["events"]
     bookings_col = db["bookings"]
+
+
+def generate_entry_code():
+    digits = "".join(random.choices(string.digits, k=4))
+    return f"EVT-{digits}"
 
 
 def login_required(role=None):
@@ -103,12 +110,11 @@ def send_register_otp():
         "otp": otp,
     }
 
-    flash("OTP generated. Verify it to create your student account.", "success")
     return render_template(
         "login.html",
         active_tab="register",
         pending_reg=session["pending_reg"],
-        demo_otp=otp,
+        popup_otp=otp,
     )
 
 
@@ -127,7 +133,7 @@ def verify_register_otp():
             "login.html",
             active_tab="register",
             pending_reg=pending,
-            demo_otp=pending.get("otp"),
+            popup_otp=pending.get("otp"),
         )
 
     if users_col is None:
@@ -221,7 +227,10 @@ def student_register_event(event_id):
         "team_name": team_name,
         "team_members": team_members,
         "status": "Pending",
-        "status_message": "Your registration form is pending admin review.",
+        "entry_code": "",
+        "attendance_status": "Not Checked In",
+        "checkin_time": "",
+        "checkout_time": "",
     })
     flash("Registration form submitted successfully.", "success")
     return redirect(url_for("student_dashboard"))
@@ -240,9 +249,17 @@ def admin_dashboard():
             b for b in bookings
             if b.get("event_id") == ev_id_str or b.get("event_title") == ev.get("title")
         ]
+        present_count = sum(
+            1 for a in applicants if a.get("attendance_status") in ["Checked-In", "Verified Attended"]
+        )
+        absent_count = sum(
+            1 for a in applicants if a.get("attendance_status") == "Absent (No-Show)"
+        )
         grouped_registrations.append({
             "event": ev,
             "applicants": applicants,
+            "present_count": present_count,
+            "absent_count": absent_count,
         })
 
     return render_template(
@@ -317,16 +334,19 @@ def admin_accept_booking(booking_id):
             return redirect(url_for("admin_dashboard"))
         events_col.update_one({"_id": event["_id"]}, {"$inc": {"seats": -1}})
 
+    entry_code = booking.get("entry_code") or generate_entry_code()
+
     bookings_col.update_one(
         {"_id": ObjectId(booking_id)},
         {
             "$set": {
                 "status": "Accepted",
-                "status_message": "Your form has been accepted.",
+                "entry_code": entry_code,
+                "attendance_status": booking.get("attendance_status") or "Awaiting Venue Check-In",
             }
         },
     )
-    flash("Form accepted.", "success")
+    flash(f"Form accepted. Entry Pass Code {entry_code} generated.", "success")
     return redirect(url_for("admin_dashboard"))
 
 
@@ -350,11 +370,59 @@ def admin_reject_booking(booking_id):
         {
             "$set": {
                 "status": "Rejected",
-                "status_message": "Your form has been rejected.",
+                "entry_code": "",
+                "attendance_status": "Rejected",
             }
         },
     )
     flash("Form rejected.", "success")
+    return redirect(url_for("admin_dashboard"))
+
+
+@app.route("/admin/bookings/<booking_id>/attendance", methods=["POST"])
+@login_required(role="admin")
+def admin_update_attendance(booking_id):
+    if bookings_col is None:
+        flash("Database not connected.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    booking = bookings_col.find_one({"_id": ObjectId(booking_id)})
+    if not booking or booking.get("status") != "Accepted":
+        flash("Only accepted registrations can be marked for venue attendance.", "error")
+        return redirect(url_for("admin_dashboard"))
+
+    action = request.form.get("attendance_action", "").strip()
+    entered_code = request.form.get("verify_code", "").strip().upper()
+    actual_code = (booking.get("entry_code") or "").strip().upper()
+    now_str = datetime.now().strftime("%H:%M")
+
+    if action == "checkin":
+        if entered_code != actual_code:
+            flash(f"Invalid Entry Pass Code for {booking.get('student_name')}. Ask student for their pass code.", "error")
+            return redirect(url_for("admin_dashboard"))
+        bookings_col.update_one(
+            {"_id": ObjectId(booking_id)},
+            {"$set": {"attendance_status": "Checked-In", "checkin_time": now_str}},
+        )
+        flash(f"{booking.get('student_name')} checked in at {now_str}.", "success")
+
+    elif action == "checkout":
+        if booking.get("attendance_status") != "Checked-In":
+            flash("Student must be Checked-In at entry before final Verified Check-Out.", "error")
+            return redirect(url_for("admin_dashboard"))
+        bookings_col.update_one(
+            {"_id": ObjectId(booking_id)},
+            {"$set": {"attendance_status": "Verified Attended", "checkout_time": now_str}},
+        )
+        flash(f"{booking.get('student_name')} verified as Attended (Checked-Out at {now_str}).", "success")
+
+    elif action == "absent":
+        bookings_col.update_one(
+            {"_id": ObjectId(booking_id)},
+            {"$set": {"attendance_status": "Absent (No-Show)", "checkin_time": "", "checkout_time": ""}},
+        )
+        flash(f"{booking.get('student_name')} marked Absent (No-Show).", "error")
+
     return redirect(url_for("admin_dashboard"))
 
 
